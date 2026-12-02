@@ -72,6 +72,10 @@ async function renderMinhasVendas(){
       selUser.style.display = 'none';
     }
   }
+  // Botão "Adicionar venda" — só aparece pra quem tem permissão
+  const btnAdd = document.getElementById('mv-btn-add');
+  if(btnAdd) btnAdd.style.display = can('vendas_create') ? '' : 'none';
+
   try{
     await _carregarVendasParaMV();
   }catch(e){
@@ -223,6 +227,114 @@ function _mvInvalidarCacheEAtualizar(){
   try{ renderDashboard(); }catch(e){}
   try{ renderKanban(); renderTable(); }catch(e){}
   mvFiltrar();
+}
+
+// ─── ADICIONAR VENDA RETROATIVA ──────────────────────────────────────────────
+// Cria um lead já fechado com data retroativa. O trigger do banco registra a
+// venda automaticamente; depois o front-end ajusta a data_fechamento da venda.
+
+function mvAbrirNovaVenda(){
+  if(!can('vendas_create')){ showToast('Você não tem permissão para registrar vendas.','ti-lock'); return; }
+  document.getElementById('mv-add-modal')?.remove();
+  const me = getMe();
+  const esc0 = _mvEscopo();
+  const pessoas = esc0.gestor ? users.slice() : users.filter(u=>(esc0.ids||[]).includes(u.sb_id));
+  const mostraVendedor = pessoas.length > 1;
+  const tipos = ['Imóvel','Automóvel','Moto','Serviço'];
+  const html = `<div id="mv-add-modal" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px" onclick="if(event.target===this)this.remove()">
+    <div style="background:var(--w);border-radius:16px;padding:28px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:90vh;overflow-y:auto">
+      <div style="font-size:17px;font-weight:800;margin-bottom:4px"><i class="ti ti-receipt-2" style="margin-right:4px"></i>Adicionar venda</div>
+      <div style="font-size:13px;color:var(--tm);margin-bottom:20px">Registre uma venda que ficou faltando (meses anteriores)</div>
+      ${mostraVendedor ? `<div class="field" style="margin-bottom:14px">
+        <label style="font-size:12px;font-weight:600;color:var(--tm);display:block;margin-bottom:6px">Vendedor</label>
+        <select id="mva-vendedor" class="fi">${pessoas.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(u=>
+          `<option value="${esc(u.id)}" ${u.id===me.id?'selected':''}>${esc(u.nome)}</option>`).join('')}</select>
+      </div>` : ''}
+      <div class="field" style="margin-bottom:14px">
+        <label style="font-size:12px;font-weight:600;color:var(--tm);display:block;margin-bottom:6px">Nome do cliente *</label>
+        <input type="text" id="mva-nome" class="fi" placeholder="Nome completo do cliente">
+      </div>
+      <div class="field" style="margin-bottom:14px">
+        <label style="font-size:12px;font-weight:600;color:var(--tm);display:block;margin-bottom:6px">Telefone</label>
+        <input type="tel" id="mva-tel" class="fi" placeholder="(00) 00000-0000" oninput="maskTelConta(this)">
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:14px">
+        <div class="field" style="flex:1">
+          <label style="font-size:12px;font-weight:600;color:var(--tm);display:block;margin-bottom:6px">Tipo de consórcio</label>
+          <select id="mva-tipo" class="fi">${tipos.map(t=>`<option>${t}</option>`).join('')}</select>
+        </div>
+        <div class="field" style="flex:1">
+          <label style="font-size:12px;font-weight:600;color:var(--tm);display:block;margin-bottom:6px">Valor do crédito *</label>
+          <input type="text" id="mva-credito" class="fi" placeholder="R$ 0,00" oninput="mvMaskValor(this)">
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:14px">
+        <label style="font-size:12px;font-weight:600;color:var(--tm);display:block;margin-bottom:6px">Data da venda *</label>
+        <input type="date" id="mva-data" class="fi" value="${hojeISO()}">
+      </div>
+      <div class="field" style="margin-bottom:20px">
+        <label style="font-size:12px;font-weight:600;color:var(--tm);display:block;margin-bottom:6px">Observações</label>
+        <textarea id="mva-obs" class="fi" rows="2" placeholder="Informações adicionais (opcional)" style="resize:vertical"></textarea>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button onclick="document.getElementById('mv-add-modal')?.remove()" style="flex:1;padding:10px;border:1px solid var(--c2);border-radius:8px;background:var(--c0);color:var(--tx);font-size:13px;font-weight:600;cursor:pointer">Cancelar</button>
+        <button id="mva-salvar" onclick="mvSalvarNovaVenda()" style="flex:2;padding:10px;border:none;border-radius:8px;background:var(--g);color:#fff;font-size:13px;font-weight:700;cursor:pointer"><i class="ti ti-check"></i> Registrar venda</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+  setTimeout(()=>document.getElementById('mva-nome')?.focus(), 80);
+}
+
+async function mvSalvarNovaVenda(){
+  const nome = (document.getElementById('mva-nome')?.value||'').trim();
+  if(!nome){ showToast('Informe o nome do cliente.','ti-alert-triangle','#d97706'); return; }
+  const credito = unM(document.getElementById('mva-credito')?.value||'');
+  if(!credito){ showToast('Informe o valor do crédito.','ti-alert-triangle','#d97706'); return; }
+  const data = document.getElementById('mva-data')?.value;
+  if(!data){ showToast('Informe a data da venda.','ti-alert-triangle','#d97706'); return; }
+  const tel = (document.getElementById('mva-tel')?.value||'').trim();
+  const tipo = document.getElementById('mva-tipo')?.value || 'Imóvel';
+  const obs = (document.getElementById('mva-obs')?.value||'').trim();
+  const me = getMe();
+  const selVend = document.getElementById('mva-vendedor');
+  const vendedorId = selVend ? parseInt(selVend.value) : me.id;
+  const vendedor = users.find(u=>u.id===vendedorId) || me;
+  if(!vendedor || !vendedor.sb_id){ showToast('Vendedor não encontrado.','ti-alert-triangle','#d97706'); return; }
+
+  const btn = document.getElementById('mva-salvar'); if(btn) btn.disabled = true;
+
+  // 1) Cria o lead já como "Fechado / Convertido"
+  const lead = {
+    id: nextLeadId++, nome, tel, tipo, credito,
+    etapa: 'Fechado / Convertido', origem: 'Venda retroativa',
+    responsavelId: vendedor.id, data: data.split('-').reverse().join('/'),
+    entrada: data, obs, atendimento: 'finalizado'
+  };
+  leads.unshift(lead);
+  const ok = await window._syncLead(lead);
+  if(!ok && !window._leadPendente(lead)){
+    const i = leads.indexOf(lead); if(i!==-1) leads.splice(i, 1);
+    if(btn) btn.disabled = false;
+    showToast('Não foi possível registrar a venda. Verifique a conexão.','ti-alert-circle','#dc2626');
+    return;
+  }
+
+  // 2) Ajusta a data_fechamento da venda que o trigger criou
+  if(lead.sb_id && data !== hojeISO()){
+    // Espera um instante pro trigger terminar
+    await new Promise(r=>setTimeout(r, 500));
+    await window._sb.from('vendas').update({ data_fechamento: data })
+      .eq('lead_id', lead.sb_id);
+  }
+
+  document.getElementById('mv-add-modal')?.remove();
+  if(window._saveAtividade) window._saveAtividade('ti-receipt-2',
+    `Venda retroativa registrada: ${nome} — ${fmtRC(credito)} (${data.split('-').reverse().join('/')})`, vendedor.sb_id);
+  showToast('Venda registrada!','ti-check');
+  _atualizarAposVenda();
+  _mvInvalidarCacheEAtualizar();
+  setTimeout(()=>showCelebra(vendedor.nome, credito), 100);
 }
 
 window.renderMinhasVendas = renderMinhasVendas;
