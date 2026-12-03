@@ -18,7 +18,7 @@ function limparFiltrosFunil(){
   renderKanban();
 }
 // ─── FILTRO DE PERÍODO DO FUNIL ──────────────────────────────────────────────
-let funilPeriodo='max'; // 'max' | 'mes' | '7dias' | 'hoje' | 'mes_custom'
+let funilPeriodo='mes'; // abre sempre no mês atual // 'max' | 'mes' | '7dias' | 'hoje' | 'mes_custom'
 let funilMesCustom=''; // 'YYYY-MM'
 
 function setFunilPeriodo(p,btn){
