@@ -72,7 +72,7 @@ grant select, insert, update, delete on public.fichas to authenticated;
 drop policy if exists fichas_ver on public.fichas;
 create policy fichas_ver on public.fichas for select to authenticated
   using (empresa_id = (select public.crm_empresa())
-         and (criado_por::text = any ((select public.crm_visiveis())) or (select public.crm_gestor())));
+         and (criado_por::text = any ((select public.crm_visiveis())::text[]) or (select public.crm_gestor())));
 
 drop policy if exists fichas_criar on public.fichas;
 create policy fichas_criar on public.fichas for insert to authenticated
