@@ -165,7 +165,7 @@
       <button class="btn bg bsm" data-perm="funil_edit" onclick="openEditarFunil()"><i class="ti ti-pencil"></i>Editar funil</button>
       <button class="btn bg bsm" onclick="exportarLeadsCSV()"><i class="ti ti-download"></i>Exportar</button>
       <button class="btn bg bsm" data-perm="leads_import" onclick="abrirModalImportar()"><i class="ti ti-upload"></i>Importar</button>
-      <button class="btn bg bsm" data-perm="leads_transfer|leads_delete|whatsapp_bulk" onclick="toggleFunilSelMode()" id="btn-funil-sel"><i class="ti ti-checkboxes"></i>Selecionar</button>
+      <button class="btn bg bsm" data-perm="leads_transfer|leads_delete|whatsapp_bulk|funil_move" onclick="toggleFunilSelMode()" id="btn-funil-sel"><i class="ti ti-checkboxes"></i>Selecionar</button>
       <button class="btn bp bsm" data-perm="leads_create" onclick="openModal()"><i class="ti ti-plus"></i>Novo lead</button>
     </div>
   </div>
@@ -196,6 +196,8 @@
     <button class="btn bg bsm" onclick="selectAllFunil()"><i class="ti ti-layout-grid"></i>Todos</button>
     <select id="funil-transfer-dest" class="fi" style="max-width:200px;padding:6px 10px;margin-left:auto"></select>
     <button class="btn bp bsm" id="btn-funil-transferir" onclick="transferirSelecionados()"><i class="ti ti-check"></i>Transferir</button>
+    <select id="funil-etapa-dest" class="fi" style="max-width:190px;padding:6px 10px"></select>
+    <button class="btn bp bsm" id="btn-funil-etapa" onclick="mudarEtapaSelecionados()"><i class="ti ti-arrows-right-left"></i>Mudar etapa</button>
     <button class="btn bsm" id="btn-funil-wa" style="background:#25d366;color:#fff" onclick="funilDispararWhatsApp()"><i class="ti ti-brand-whatsapp"></i>Disparar no WhatsApp</button>
     <button class="btn bsm" id="btn-funil-excluir" style="background:#e53e3e;color:#fff" onclick="excluirSelecionados()"><i class="ti ti-trash"></i>Excluir</button>
     <button class="btn bg bsm" onclick="cancelarSelecaoFunil()">Cancelar</button>
@@ -1231,7 +1233,7 @@
 <!-- Scripts do CRM (em ordem de execução) -->
 <script src="js/app/01-base.js?v=20261203a"></script>
 <script src="js/app/02-dashboard.js?v=20261116a"></script>
-<script src="js/app/03-funil.js?v=20261203a"></script>
+<script src="js/app/03-funil.js?v=20261203b"></script>
 <script src="js/app/04-importacao.js?v=20261117a"></script>
 <script src="js/app/05-leads.js?v=20261116a"></script>
 <script src="js/app/06-simulador.js?v=20261123a"></script>

@@ -91,8 +91,8 @@ function _atualizarContagemSel(){
   document.getElementById('funil-sel-count').textContent=`${n} lead${n!==1?'s':''} selecionado${n!==1?'s':''}`;
 }
 function toggleFunilSelMode(){
-  if(!funilSelMode&&!can('leads_transfer')&&!can('leads_delete')&&!can('whatsapp_bulk')){
-    showToast('Você não tem permissão para transferir, excluir ou disparar para leads.','ti-lock');
+  if(!funilSelMode&&!can('leads_transfer')&&!can('leads_delete')&&!can('whatsapp_bulk')&&!can('funil_move')){
+    showToast('Você não tem permissão para transferir, mover, excluir ou disparar para leads.','ti-lock');
     return;
   }
   funilSelMode=!funilSelMode;
@@ -108,6 +108,14 @@ function toggleFunilSelMode(){
     dest.innerHTML='<option value="">Transferir para...</option>'+users.map(u=>`<option value="${u.id}">${esc(u.nome)}</option>`).join('');
   }
   const bt=document.getElementById('btn-funil-transferir'); if(bt) bt.style.display=podeTransf?'':'none';
+  // Mudar etapa em massa (não leva para "Fechado": venda é registrada lead a lead)
+  const podeMov=can('funil_move');
+  const ed=document.getElementById('funil-etapa-dest');
+  if(ed){
+    ed.style.display=podeMov?'':'none';
+    ed.innerHTML='<option value="">Mudar para a etapa...</option>'+ETAPAS.filter(e=>e!=='Fechado / Convertido').map(e=>`<option value="${esc(e)}">${esc(etapaLabel(e))}</option>`).join('');
+  }
+  const be=document.getElementById('btn-funil-etapa'); if(be) be.style.display=podeMov?'':'none';
   const bx=document.getElementById('btn-funil-excluir'); if(bx) bx.style.display=can('leads_delete')?'':'none';
   const bw=document.getElementById('btn-funil-wa'); if(bw) bw.style.display=can('whatsapp_bulk')?'':'none';
   renderKanban();
@@ -148,6 +156,37 @@ function selectAllFunil(){
   filtrados.forEach(l=>allSel?funilSelected.delete(l.id):funilSelected.add(l.id));
   _atualizarContagemSel();
   renderKanban();
+}
+// Muda a etapa de todos os leads selecionados de uma vez (ex.: 365 "Perdido" → "Novo lead")
+// Leads já fechados ficam onde estão, para não desfazer vendas.
+function mudarEtapaSelecionados(){
+  if(!can('funil_move')){showToast('Sem permissão para mover leads de etapa.','ti-lock');return;}
+  const etapa=document.getElementById('funil-etapa-dest')?.value||'';
+  if(!etapa){showToast('Escolha para qual etapa mover.','ti-alert-triangle','#d97706');return;}
+  if(funilSelected.size===0){showToast('Selecione ao menos um lead.','ti-alert-triangle','#d97706');return;}
+  const vis=getVisiveisParaMim();
+  const sel=[...funilSelected].map(id=>leads.find(x=>x.id===id)).filter(Boolean);
+  const fechados=sel.filter(l=>l.etapa==='Fechado / Convertido').length;
+  const alvo=sel.filter(l=>l.sb_id&&l.etapa!==etapa&&l.etapa!=='Fechado / Convertido'&&podeMoverLead(l,vis));
+  if(!alvo.length){showToast(`Nenhum lead selecionado precisa ir para "${etapaLabel(etapa)}".`,'ti-info-circle');return;}
+  const n=alvo.length;
+  showConfirm(`Mover ${n} lead${n!==1?'s':''} para "${etapaLabel(etapa)}"?`+(fechados?`\n${fechados} lead${fechados!==1?'s':''} já fechado${fechados!==1?'s':''} fica${fechados!==1?'m':''} onde está${fechados!==1?'ão':''}, para não desfazer vendas.`:''),async function(){
+    showToast(`Movendo ${n} lead${n!==1?'s':''}…`,'ti-loader-2');
+    const movidos=new Set();
+    const ids=alvo.map(l=>l.sb_id);
+    for(let i=0;i<ids.length;i+=200){
+      const {data,error}=await window._sb.from('leads').update({etapa,updated_at:new Date().toISOString()}).in('id',ids.slice(i,i+200)).select('id');
+      if(error){showToast('Erro ao mover: '+error.message,'ti-alert-triangle','#dc2626');break;}
+      (data||[]).forEach(r=>movidos.add(r.id));
+    }
+    alvo.forEach(l=>{ if(movidos.has(l.sb_id)) l.etapa=etapa; });
+    const m=movidos.size;
+    cancelarSelecaoFunil();
+    if(m&&window._saveAtividade) window._saveAtividade('ti-arrows-right-left',`${m} lead${m!==1?'s':''} movido${m!==1?'s':''} para ${etapaLabel(etapa)}`);
+    if(m<n) showToast(`${m} movido${m!==1?'s':''}; ${n-m} sem permissão.`,'ti-alert-triangle','#d97706');
+    else showToast(`${m} lead${m!==1?'s':''} movido${m!==1?'s':''} para "${etapaLabel(etapa)}".`,'ti-check');
+    renderDashboard();renderNotifPanel();
+  });
 }
 // Transfere leads (inclusive para outra equipe) pelo servidor, que confere a permissão
 async function transferirLeadsPara(ids,dest){
