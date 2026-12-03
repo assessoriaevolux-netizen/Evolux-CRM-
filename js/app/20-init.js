@@ -121,7 +121,7 @@ window._renderTudo=function(){
     indicador:()=>renderIndicador(),
     token:()=>renderToken(),
     relatorios:()=>renderRelatorios(),lances:()=>renderLances(),minhasvendas:()=>renderMinhasVendas(),simulador:()=>{syncSim();calcSim();},
-    whatsapp:()=>renderWhatsapp(),ia:()=>renderIA(),anuncios:()=>renderAnuncios(),calendario:()=>renderCalendario(),configuracoes:()=>renderConfig(),empresas:()=>{try{renderEmpresas();}catch(e){}}};
+    whatsapp:()=>renderWhatsapp(),ia:()=>renderIA(),anuncios:()=>renderAnuncios(),calendario:()=>renderCalendario(),configuracoes:()=>renderConfig(),fichas:()=>{try{renderFichas();}catch(e){}},empresas:()=>{try{renderEmpresas();}catch(e){}}};
   try{(r[id]||r.dashboard)();}catch(e){console.warn('[render]',e);}
   try{renderAdminList();}catch(e){}
 };
