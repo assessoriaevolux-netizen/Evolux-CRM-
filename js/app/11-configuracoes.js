@@ -267,7 +267,7 @@ function cfgRenderSection(){
 
     aparencia:`<div class="cfg-card">
       <div class="cfg-card-title"><i class="ti ti-palette" style="color:var(--g)"></i>Aparência</div>
-      <div class="cfg-card-sub">Personalize a interface do CRM. A preferência fica salva no navegador.</div>
+      <div class="cfg-card-sub">Personalize a interface do CRM. A escolha vale só para você e fica salva na sua conta.</div>
       <div class="cfg-toggle-row">
         <div>
           <div class="cfg-toggle-label">Tema escuro</div>
@@ -294,6 +294,11 @@ function cfgRenderSection(){
             <div style="font-size:11px;font-weight:700;color:#e2eaff;margin-top:6px">🌙 Tema escuro</div>
           </div>
         </div>
+      </div>
+      <div style="margin-top:22px">
+        <div style="font-size:12px;font-weight:700;color:var(--tm);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px">Cor do CRM</div>
+        <div id="ap-cores" class="ap-cores">${typeof apCoresHtml==='function'?apCoresHtml():''}</div>
+        <div style="font-size:12px;color:var(--tm);margin-top:10px">Funciona no tema claro e no escuro. Só muda as cores — as telas continuam iguais.</div>
       </div>
     </div>`,
 

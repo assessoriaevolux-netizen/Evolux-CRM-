@@ -1,0 +1,71 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   Evolux CRM — CORES DO CRM (Configurações → Aparência)
+   Cada pessoa escolhe a cor; vale só para ela. <html data-paleta="azul"> etc.
+   Sem data-paleta (ou "verde") fica o Verde Evolux original — nada muda.
+   Só troca as cores: o layout, as telas e as funções continuam iguais.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* --ph tom · --pk intensidade do tom nos fundos · --pg/--pge cor (claro) · --pgd/--pged cor (escuro) · --pal destaque no escuro */
+html[data-paleta="azul"]    {--ph:220;--pk:1;  --pg:#2563eb;--pge:#1d4ed8;--pgd:#3b82f6;--pged:#2563eb;--pal:#93c5fd}
+html[data-paleta="roxo"]    {--ph:262;--pk:1;  --pg:#7c3aed;--pge:#6d28d9;--pgd:#8b5cf6;--pged:#7c3aed;--pal:#c4b5fd}
+html[data-paleta="rosa"]    {--ph:330;--pk:1;  --pg:#db2777;--pge:#be185d;--pgd:#ec4899;--pged:#db2777;--pal:#f9a8d4}
+html[data-paleta="vermelho"]{--ph:0;  --pk:.8; --pg:#dc2626;--pge:#b91c1c;--pgd:#ef4444;--pged:#dc2626;--pal:#fca5a5}
+html[data-paleta="laranja"] {--ph:24; --pk:1;  --pg:#ea580c;--pge:#c2410c;--pgd:#f97316;--pged:#ea580c;--pal:#fdba74}
+html[data-paleta="dourado"] {--ph:45; --pk:.9; --pg:#ca8a04;--pge:#a16207;--pgd:#eab308;--pged:#ca8a04;--pal:#fde047}
+html[data-paleta="turquesa"]{--ph:175;--pk:1;  --pg:#0d9488;--pge:#0f766e;--pgd:#14b8a6;--pged:#0d9488;--pal:#5eead4}
+html[data-paleta="grafite"] {--ph:220;--pk:.3; --pg:#334155;--pge:#1e293b;--pgd:#64748b;--pged:#475569;--pal:#cbd5e1}
+
+/* ── Claro ─────────────────────────────────────────────────────────────── */
+html.design-novo.design-novo.design-novo[data-paleta]:not([data-paleta="verde"]):not([data-theme="dark"]){
+  --g:var(--pg); --ge:var(--pge);
+  --gs:color-mix(in srgb,var(--pg) 7%,transparent); --gb:color-mix(in srgb,var(--pg) 15%,transparent);
+  --sb-border:hsl(var(--ph) calc(14% * var(--pk)) 90%); --sb-text:hsl(var(--ph) calc(11% * var(--pk)) 40%);
+  --sb-active-bg:color-mix(in srgb,var(--pg) 11%,#ffffff); --sb-active-text:var(--pge);
+  --sb-hover-bg:hsl(var(--ph) calc(18% * var(--pk)) 95%);
+  --tp-border:hsl(var(--ph) calc(14% * var(--pk)) 90%);
+  --c0:hsl(var(--ph) calc(18% * var(--pk)) 96.5%); --c1:hsl(var(--ph) calc(16% * var(--pk)) 94%);
+  --c2:hsl(var(--ph) calc(14% * var(--pk)) 90%);   --c3:hsl(var(--ph) calc(10% * var(--pk)) 80%);
+  --c4:hsl(var(--ph) calc(8% * var(--pk)) 50%);    --c5:hsl(var(--ph) calc(11% * var(--pk)) 35%);
+  --c6:hsl(var(--ph) calc(20% * var(--pk)) 20%);
+  --tx:hsl(var(--ph) calc(30% * var(--pk)) 9%); --ts:hsl(var(--ph) calc(30% * var(--pk)) 9%); --tm:hsl(var(--ph) calc(11% * var(--pk)) 40%);
+  --card-border:hsl(var(--ph) calc(14% * var(--pk)) 90%);
+  --table-head:hsl(var(--ph) calc(18% * var(--pk)) 97%); --table-border:hsl(var(--ph) calc(14% * var(--pk)) 93%);
+  --input-bg:hsl(var(--ph) calc(18% * var(--pk)) 97%); --input-border:hsl(var(--ph) calc(14% * var(--pk)) 88%);
+  --input-focus-border:var(--pg);
+  --dn-hero:linear-gradient(120deg,hsl(var(--ph) calc(70% * var(--pk)) 16%) 0%,var(--pge) 55%,var(--pg) 100%);
+}
+
+/* ── Escuro ────────────────────────────────────────────────────────────── */
+html.design-novo.design-novo.design-novo[data-paleta]:not([data-paleta="verde"])[data-theme="dark"]{
+  --g:var(--pgd); --ge:var(--pged);
+  --gs:color-mix(in srgb,var(--pgd) 8%,transparent); --gb:color-mix(in srgb,var(--pgd) 14%,transparent);
+  --sb-bg:hsl(var(--ph) calc(14% * var(--pk)) 6%); --sb-border:hsl(var(--ph) calc(11% * var(--pk)) 12%);
+  --sb-text:hsl(var(--ph) calc(9% * var(--pk)) 58%);
+  --sb-active-bg:var(--pgd); --sb-active-text:#ffffff;
+  --tp-bg:hsl(var(--ph) calc(14% * var(--pk)) 6%); --tp-border:hsl(var(--ph) calc(11% * var(--pk)) 12%);
+  --w:hsl(var(--ph) calc(14% * var(--pk)) 8%); --c0:hsl(var(--ph) calc(18% * var(--pk)) 4.5%);
+  --c1:hsl(var(--ph) calc(14% * var(--pk)) 7%); --c2:hsl(var(--ph) calc(11% * var(--pk)) 14%);
+  --c3:hsl(var(--ph) calc(10% * var(--pk)) 20%); --c4:hsl(var(--ph) calc(8% * var(--pk)) 45%);
+  --c5:hsl(var(--ph) calc(9% * var(--pk)) 62%); --c6:hsl(var(--ph) calc(15% * var(--pk)) 82%);
+  --tx:hsl(var(--ph) calc(20% * var(--pk)) 93%); --ts:hsl(var(--ph) calc(15% * var(--pk)) 85%); --tm:hsl(var(--ph) calc(9% * var(--pk)) 58%);
+  --card-bg:hsl(var(--ph) calc(14% * var(--pk)) 8%); --card-border:hsl(var(--ph) calc(11% * var(--pk)) 14%);
+  --table-head:hsl(var(--ph) calc(14% * var(--pk)) 7%); --table-border:hsl(var(--ph) calc(11% * var(--pk)) 12%);
+  --input-bg:hsl(var(--ph) calc(14% * var(--pk)) 6.5%); --input-border:hsl(var(--ph) calc(11% * var(--pk)) 16%);
+  --input-focus-border:var(--pgd);
+  --modal-bg:hsl(var(--ph) calc(14% * var(--pk)) 8%);
+  --dn-hero:linear-gradient(120deg,hsl(var(--ph) calc(60% * var(--pk)) 9%) 0%,hsl(var(--ph) calc(70% * var(--pk)) 22%) 55%,var(--pged) 100%);
+  --dn-hero-b:hsl(var(--ph) calc(30% * var(--pk)) 18%);
+  --dn-on-ac:hsl(var(--ph) calc(60% * var(--pk)) 6%);
+}
+html.design-novo.design-novo.design-novo[data-paleta]:not([data-paleta="verde"])[data-theme="dark"] .sb-nav .nb:not(.active):hover{color:var(--pal)}
+
+/* Ícone/selo da cor escolhida em Configurações */
+.ap-cores{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.ap-cor{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;border-radius:12px;border:2px solid var(--c2);background:var(--card-bg,#fff);cursor:pointer;transition:all .15s;font-size:12px;font-weight:700;color:var(--tx)}
+.ap-cor:hover{border-color:var(--c3)}
+.ap-cor.on{border-color:var(--g);box-shadow:0 0 0 3px var(--gb)}
+.ap-cor-bola{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;box-shadow:inset 0 -6px 12px rgba(0,0,0,.18)}
+
+/* Pontos com cor fixa no CSS antigo que precisam seguir a cor escolhida */
+html.design-novo[data-paleta]:not([data-paleta="verde"]) .cfg-nav-topo{background:linear-gradient(135deg,var(--ge),var(--g)) !important}
+html.design-novo[data-paleta]:not([data-paleta="verde"])[data-theme="dark"] .cfg-card{background:var(--card-bg);border-color:var(--card-border)}
