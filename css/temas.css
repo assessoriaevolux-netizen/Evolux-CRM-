@@ -69,3 +69,41 @@ html.design-novo.design-novo.design-novo[data-paleta]:not([data-paleta="verde"])
 /* Pontos com cor fixa no CSS antigo que precisam seguir a cor escolhida */
 html.design-novo[data-paleta]:not([data-paleta="verde"]) .cfg-nav-topo{background:linear-gradient(135deg,var(--ge),var(--g)) !important}
 html.design-novo[data-paleta]:not([data-paleta="verde"])[data-theme="dark"] .cfg-card{background:var(--card-bg);border-color:var(--card-border)}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   MENU LATERAL — igual para todas as cores escolhidas
+   • Nomes e ícones das abas sempre brancos e brilhantes (no escuro),
+     com uma linha de brilho passando por eles.
+   • Logo "Evolux CRM" sempre no verde Evolux.
+   ════════════════════════════════════════════════════════════════════════════ */
+html.design-novo.design-novo.design-novo{--sb-shine:var(--g)}
+html.design-novo.design-novo.design-novo[data-theme="dark"]{--sb-shine:#ffffff}
+html.design-novo.design-novo.design-novo[data-theme="dark"] .sb-nav .nb,
+html.design-novo.design-novo.design-novo[data-theme="dark"] .sb-nav .nb i,
+html.design-novo.design-novo.design-novo[data-theme="dark"] .sb-nav .nb:hover,
+html.design-novo.design-novo.design-novo[data-theme="dark"] .sb-nav .nb.active,
+html.design-novo.design-novo.design-novo[data-theme="dark"] .sb-nav .nb.active i{color:#d6dde8}
+
+/* a linha de brilho: mesma posição na lateral para nome e ícone */
+html.design-novo.design-novo.design-novo .sb-nav .nb .nb-label,
+html.design-novo.design-novo.design-novo .sb-nav .nb i{
+  background-image:linear-gradient(100deg,currentColor 0,currentColor 460px,var(--sb-shine) 500px,currentColor 540px,currentColor 1000px);
+  background-size:1000px 100%;background-repeat:no-repeat;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:sbBrilhoNome 4.5s ease-in-out infinite;
+}
+html.design-novo.design-novo.design-novo .sb-nav .nb i{animation-name:sbBrilhoIcone}
+@keyframes sbBrilhoNome{0%{background-position:-560px 0}55%,100%{background-position:-300px 0}}
+@keyframes sbBrilhoIcone{0%{background-position:-528px 0}55%,100%{background-position:-268px 0}}
+@media (prefers-reduced-motion:reduce){
+  html.design-novo.design-novo.design-novo .sb-nav .nb .nb-label,
+  html.design-novo.design-novo.design-novo .sb-nav .nb i{animation:none;background-position:-560px 0}
+}
+
+/* logo sempre verde Evolux */
+html.design-novo.design-novo.design-novo .sb-logo-text span{color:#16a34a}
+html.design-novo.design-novo.design-novo .sb-logo-mark{background:#16a34a}
+html.design-novo.design-novo.design-novo .sb-logo-mark polygon{fill:#ffffff}
+html.design-novo.design-novo.design-novo[data-theme="dark"] .sb-logo-text span{color:#22c55e}
+html.design-novo.design-novo.design-novo[data-theme="dark"] .sb-logo-mark{background:#22c55e}
+html.design-novo.design-novo.design-novo[data-theme="dark"] .sb-logo-mark polygon{fill:#03140a}
